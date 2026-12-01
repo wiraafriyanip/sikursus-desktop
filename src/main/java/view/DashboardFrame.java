@@ -33,6 +33,7 @@ public class DashboardFrame extends javax.swing.JFrame {
     private JMenu menuMaster;
     private JMenu menuTransaksi;
     private JMenu menuLaporan;
+    private JMenu menuAkun;
     private JMenu menuKeluar;
     private JMenuItem miPeserta;
     private JMenuItem miInstruktur;
@@ -43,6 +44,7 @@ public class DashboardFrame extends javax.swing.JFrame {
     private JMenuItem miLaporanPeserta;
     private JMenuItem miLaporanPendaftaran;
     private JMenuItem miLaporanPembayaran;
+    private JMenuItem miProfil;
     private JMenuItem miLogout;
     private JMenuItem miTutup;
 
@@ -130,6 +132,7 @@ public class DashboardFrame extends javax.swing.JFrame {
         menuMaster = new JMenu("Master");
         menuTransaksi = new JMenu("Transaksi");
         menuLaporan = new JMenu("Laporan");
+        menuAkun = new JMenu("Akun");
         menuKeluar = new JMenu("Keluar");
 
         miPeserta = new JMenuItem("Peserta");
@@ -157,6 +160,9 @@ public class DashboardFrame extends javax.swing.JFrame {
         menuLaporan.add(miLaporanPendaftaran);
         menuLaporan.add(miLaporanPembayaran);
 
+        miProfil = new JMenuItem("Profil Saya");
+        menuAkun.add(miProfil);
+
         miLogout = new JMenuItem("Logout");
         miTutup = new JMenuItem("Tutup Aplikasi");
         menuKeluar.add(miLogout);
@@ -166,6 +172,7 @@ public class DashboardFrame extends javax.swing.JFrame {
         bar.add(menuMaster);
         bar.add(menuTransaksi);
         bar.add(menuLaporan);
+        bar.add(menuAkun);
         bar.add(menuKeluar);
         setJMenuBar(bar);
 
@@ -182,6 +189,7 @@ public class DashboardFrame extends javax.swing.JFrame {
                 WindowManager.open(PendaftaranFrame.class, PendaftaranFrame::new));
         miLaporanPembayaran.addActionListener(e ->
                 WindowManager.open(PembayaranReportFrame.class, PembayaranReportFrame::new));
+        miProfil.addActionListener(e -> openProfile());
         miLogout.addActionListener(e -> logout());
         miTutup.addActionListener(e -> exitApplication());
     }
@@ -204,11 +212,25 @@ public class DashboardFrame extends javax.swing.JFrame {
         popup.add(miRefresh);
         miTentang.addActionListener(e -> JOptionPane.showMessageDialog(this,
                 "SIKURSUS Desktop\nProject PBO - Program Studi Informatika\n"
-                + "Pertemuan 11: Menu, Navigasi, Login, dan Integrasi Modul.",
+                + "Pengelolaan Kursus, Pendaftaran, Pembayaran, dan Profil Pengguna.",
                 "Tentang Aplikasi", JOptionPane.INFORMATION_MESSAGE));
         miRefresh.addActionListener(e -> refreshDashboard());
         pnlDashboard.setComponentPopupMenu(popup);
         pnlContent.setComponentPopupMenu(popup);
+    }
+
+    public void refreshSessionDisplay() {
+        applySession();
+    }
+
+    private void openProfile() {
+        if (!UserSession.isLoggedIn()) {
+            JOptionPane.showMessageDialog(this,
+                    "Session tidak ditemukan. Silakan login kembali.",
+                    "Session Berakhir", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        WindowManager.open(UserProfileFrame.class, () -> new UserProfileFrame(this));
     }
 
     private void applySession() {
@@ -616,7 +638,7 @@ public class DashboardFrame extends javax.swing.JFrame {
         pnlFooter.setLayout(new java.awt.GridBagLayout());
         lblStatus.setForeground(new java.awt.Color(112, 132, 140));
         lblStatus.setFont(new java.awt.Font("SansSerif", 0, 11));
-        lblStatus.setText("SIKURSUS Desktop  •  PBO 3 SKS  •  Pertemuan 11");
+        lblStatus.setText("SIKURSUS Desktop  •  UAS PBO 2026/2027");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0; gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;

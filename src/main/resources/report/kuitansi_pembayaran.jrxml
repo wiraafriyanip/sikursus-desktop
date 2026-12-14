@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="kuitansi_pembayaran"
+              pageWidth="595" pageHeight="420" orientation="Landscape"
+              columnWidth="547" leftMargin="24" rightMargin="24"
+              topMargin="20" bottomMargin="20"
+              whenNoDataType="NoPages">
+    <property name="net.sf.jasperreports.default.font.name" value="SansSerif"/>
+    <parameter name="P_ID_PEMBAYARAN" class="java.lang.Integer"/>
+    <queryString language="SQL"><![CDATA[
+SELECT
+    pb.id_pembayaran,
+    pb.tanggal_bayar,
+    pb.nominal,
+    pb.metode,
+    pb.status AS status_pembayaran,
+    ps.nim,
+    ps.nama AS nama_peserta,
+    kls.nama_kelas,
+    krs.nama_kursus
+FROM pembayaran pb
+INNER JOIN pendaftaran p ON pb.id_pendaftaran = p.id_pendaftaran
+INNER JOIN peserta ps ON p.id_peserta = ps.id_peserta
+INNER JOIN kelas kls ON p.id_kelas = kls.id_kelas
+INNER JOIN kursus krs ON kls.id_kursus = krs.id_kursus
+WHERE pb.id_pembayaran = $P{P_ID_PEMBAYARAN}
+ORDER BY pb.id_pembayaran
+    ]]></queryString>
+
+    <field name="id_pembayaran" class="java.lang.Integer"/>
+    <field name="tanggal_bayar" class="java.sql.Date"/>
+    <field name="nominal" class="java.math.BigDecimal"/>
+    <field name="metode" class="java.lang.String"/>
+    <field name="status_pembayaran" class="java.lang.String"/>
+    <field name="nim" class="java.lang.String"/>
+    <field name="nama_peserta" class="java.lang.String"/>
+    <field name="nama_kelas" class="java.lang.String"/>
+    <field name="nama_kursus" class="java.lang.String"/>
+
+    <title>
+        <band height="68">
+            <rectangle>
+                <reportElement x="0" y="0" width="547" height="66" backcolor="#163645" mode="Opaque"/>
+            </rectangle>
+            <staticText>
+                <reportElement x="18" y="9" width="511" height="31" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="20" isBold="true"/>
+                </textElement>
+                <text><![CDATA[KUITANSI PEMBAYARAN]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="18" y="41" width="511" height="16" forecolor="#D5E5E6"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="9"/>
+                </textElement>
+                <text><![CDATA[SIKURSUS Desktop | Sistem Informasi Manajemen Kursus]]></text>
+            </staticText>
+        </band>
+    </title>
+
+    <detail>
+        <band height="252">
+            <rectangle>
+                <reportElement x="0" y="0" width="547" height="242" forecolor="#D6E2E2" backcolor="#FFFFFF" mode="Opaque"/>
+            </rectangle>
+
+            <staticText>
+                <reportElement x="18" y="15" width="100" height="19" forecolor="#6F8490"/>
+                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[No. Transaksi]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="120" y="15" width="150" height="19" forecolor="#193846"/>
+                <textElement verticalAlignment="Middle"><font size="11" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$F{id_pembayaran}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="325" y="15" width="70" height="19" forecolor="#6F8490"/>
+                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Tanggal]]></text>
+            </staticText>
+            <textField pattern="dd-MM-yyyy">
+                <reportElement x="400" y="15" width="125" height="19" forecolor="#193846"/>
+                <textElement verticalAlignment="Middle"><font size="11" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$F{tanggal_bayar}]]></textFieldExpression>
+            </textField>
+
+            <line>
+                <reportElement x="18" y="46" width="511" height="1" forecolor="#D6E2E2"/>
+            </line>
+
+            <staticText>
+                <reportElement x="18" y="59" width="120" height="20" forecolor="#6F8490"/>
+                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Nama Peserta]]></text>
+            </staticText>
+            <textField isStretchWithOverflow="true">
+                <reportElement x="150" y="59" width="375" height="20" forecolor="#193846"/>
+                <textElement verticalAlignment="Middle"><font size="11" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$F{nama_peserta}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="18" y="88" width="120" height="20" forecolor="#6F8490"/>
+                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[NIM]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="150" y="88" width="180" height="20" forecolor="#193846"/>
+                <textElement verticalAlignment="Middle"><font size="11"/></textElement>
+                <textFieldExpression><![CDATA[$F{nim}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="18" y="117" width="120" height="20" forecolor="#6F8490"/>
+                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Kursus]]></text>
+            </staticText>
+            <textField isStretchWithOverflow="true">
+                <reportElement x="150" y="117" width="375" height="20" forecolor="#193846"/>
+                <textElement verticalAlignment="Middle"><font size="11"/></textElement>
+                <textFieldExpression><![CDATA[$F{nama_kursus}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="18" y="146" width="120" height="20" forecolor="#6F8490"/>
+                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Kelas]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="150" y="146" width="160" height="20" forecolor="#193846"/>
+                <textElement verticalAlignment="Middle"><font size="11"/></textElement>
+                <textFieldExpression><![CDATA[$F{nama_kelas}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="325" y="146" width="100" height="20" forecolor="#6F8490"/>
+                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Metode]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="430" y="146" width="95" height="20" forecolor="#193846"/>
+                <textElement verticalAlignment="Middle"><font size="11"/></textElement>
+                <textFieldExpression><![CDATA[$F{metode}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="18" y="175" width="120" height="20" forecolor="#6F8490"/>
+                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Status]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="150" y="175" width="160" height="20" forecolor="#0C9977"/>
+                <textElement verticalAlignment="Middle"><font size="11" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$F{status_pembayaran}]]></textFieldExpression>
+            </textField>
+
+            <rectangle>
+                <reportElement x="0" y="207" width="547" height="35" backcolor="#EAF5F1" forecolor="#CFE4DC" mode="Opaque"/>
+            </rectangle>
+            <staticText>
+                <reportElement x="18" y="214" width="180" height="20" forecolor="#163645"/>
+                <textElement verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <text><![CDATA[TOTAL PEMBAYARAN]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="330" y="212" width="195" height="23" forecolor="#0C9977"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                    <font size="15" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA["Rp " + new java.text.DecimalFormat("#,##0", new java.text.DecimalFormatSymbols(new java.util.Locale("id", "ID"))).format($F{nominal})]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="24">
+            <staticText>
+                <reportElement x="0" y="4" width="547" height="16" forecolor="#6F8490"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="8"/>
+                </textElement>
+                <text><![CDATA[Kuitansi ini dicetak melalui aplikasi SIKURSUS Desktop]]></text>
+            </staticText>
+        </band>
+    </pageFooter>
+</jasperReport>

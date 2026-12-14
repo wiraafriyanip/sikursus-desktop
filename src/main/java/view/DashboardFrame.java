@@ -41,6 +41,7 @@ public class DashboardFrame extends javax.swing.JFrame {
     private JMenuItem miKelas;
     private JMenuItem miPendaftaran;
     private JMenuItem miPembayaran;
+    private JMenuItem miKehadiran;
     private JMenuItem miLaporanPeserta;
     private JMenuItem miLaporanPendaftaran;
     private JMenuItem miLaporanPembayaran;
@@ -150,8 +151,11 @@ public class DashboardFrame extends javax.swing.JFrame {
 
         miPendaftaran = new JMenuItem("Pendaftaran");
         miPembayaran = new JMenuItem("Pembayaran");
+        miKehadiran = new JMenuItem("Kehadiran");
         menuTransaksi.add(miPendaftaran);
         menuTransaksi.add(miPembayaran);
+        menuTransaksi.addSeparator();
+        menuTransaksi.add(miKehadiran);
 
         miLaporanPeserta = new JMenuItem("Laporan Peserta");
         miLaporanPendaftaran = new JMenuItem("Laporan Pendaftaran");
@@ -183,7 +187,9 @@ public class DashboardFrame extends javax.swing.JFrame {
         miPendaftaran.addActionListener(e ->
                 WindowManager.open(PendaftaranFrame.class, PendaftaranFrame::new));
         miPembayaran.addActionListener(e ->
-                WindowManager.open(PembayaranReportFrame.class, PembayaranReportFrame::new));
+                WindowManager.open(PembayaranFrame.class, PembayaranFrame::new));
+        miKehadiran.addActionListener(e ->
+                WindowManager.open(KehadiranFrame.class, KehadiranFrame::new));
         miLaporanPeserta.addActionListener(e -> ReportService.tampilkanLaporanPeserta());
         miLaporanPendaftaran.addActionListener(e ->
                 WindowManager.open(PendaftaranFrame.class, PendaftaranFrame::new));

@@ -20,6 +20,11 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
+import javax.swing.table.TableRowSorter;
+import javax.swing.table.TableModel;
+import java.math.BigDecimal;
+import java.text.Collator;
+import java.util.Comparator;
 import javax.swing.plaf.basic.BasicButtonUI;
 
 /** Komponen visual bersama untuk form master SIKURSUS. */
@@ -81,6 +86,83 @@ final class MasterFormSupport {
         return button;
     }
 
+    /** Aktifkan sorting lokal pada semua kolom JTable tanpa mengubah isi database. */
+    static void enableSorting(JTable table) {
+        TableRowSorter<TableModel> sorter = new TableRowSorter<TableModel>(table.getModel());
+        for (int column = 0; column < table.getModel().getColumnCount(); column++) {
+            sorter.setComparator(column, new Comparator<Object>() {
+                @Override
+                public int compare(Object left, Object right) {
+                    return compareTableValues(left, right);
+                }
+            });
+        }
+        table.setRowSorter(sorter);
+        JTableHeader header = table.getTableHeader();
+        header.setToolTipText("Klik judul kolom untuk mengurutkan data; klik kembali untuk membalik urutan.");
+        sorter.addRowSorterListener(e -> header.repaint());
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static int compareTableValues(Object left, Object right) {
+        if (left == right) return 0;
+        if (left == null) return -1;
+        if (right == null) return 1;
+        if (left instanceof Number && right instanceof Number) {
+            return new BigDecimal(left.toString()).compareTo(new BigDecimal(right.toString()));
+        }
+        if (left instanceof String && right instanceof String) {
+            return Collator.getInstance().compare(left.toString(), right.toString());
+        }
+        if (left instanceof Comparable && left.getClass().isInstance(right)) {
+            return ((Comparable) left).compareTo(right);
+        }
+        return Collator.getInstance().compare(left.toString(), right.toString());
+    }
+
+    /** Teks header dengan penanda arah sorting pada kolom yang sedang aktif. */
+    static String sortedHeaderText(JTable table, Object value, int viewColumn) {
+        String text = value == null ? "" : value.toString();
+        if (table.getRowSorter() != null) {
+            int modelColumn = table.convertColumnIndexToModel(viewColumn);
+            for (javax.swing.RowSorter.SortKey key : table.getRowSorter().getSortKeys()) {
+                if (key.getColumn() == modelColumn) {
+                    if (key.getSortOrder() == javax.swing.SortOrder.ASCENDING) return text + "  ▲";
+                    if (key.getSortOrder() == javax.swing.SortOrder.DESCENDING) return text + "  ▼";
+                }
+            }
+        }
+        return text;
+    }
+
+    /** Sorting numerik untuk kolom yang tampil sebagai teks berformat Rupiah/angka Indonesia. */
+    static void setFormattedNumberSort(JTable table, int modelColumn) {
+        if (table.getRowSorter() instanceof TableRowSorter<?>) {
+            TableRowSorter<?> sorter = (TableRowSorter<?>) table.getRowSorter();
+            sorter.setComparator(modelColumn, new Comparator<Object>() {
+                @Override public int compare(Object left, Object right) {
+                    return parseFormattedNumber(left).compareTo(parseFormattedNumber(right));
+                }
+            });
+        }
+    }
+
+    private static BigDecimal parseFormattedNumber(Object value) {
+        if (value == null) return BigDecimal.ZERO;
+        String number = value.toString().trim().replaceAll("[^0-9,.-]", "");
+        if (number.isEmpty() || "-".equals(number)) return BigDecimal.ZERO;
+        if (number.contains(",")) {
+            number = number.replace(".", "").replace(",", ".");
+        } else {
+            number = number.replace(".", "");
+        }
+        try {
+            return new BigDecimal(number);
+        } catch (NumberFormatException ex) {
+            return BigDecimal.ZERO;
+        }
+    }
+
     static void styleTable(JTable table) {
         table.setFont(new Font("SansSerif", Font.PLAIN, 12));
         table.setForeground(INK);
@@ -93,7 +175,7 @@ final class MasterFormSupport {
         table.setIntercellSpacing(new java.awt.Dimension(0, 1));
         table.setSelectionBackground(new Color(204, 235, 225));
         table.setSelectionForeground(INK);
-        table.setAutoCreateRowSorter(true);
+        enableSorting(table);
         JTableHeader header = table.getTableHeader();
         header.setReorderingAllowed(false);
         header.setPreferredSize(new java.awt.Dimension(1, 39));
@@ -101,6 +183,7 @@ final class MasterFormSupport {
             @Override public Component getTableCellRendererComponent(JTable t, Object value,
                     boolean selected, boolean focus, int row, int column) {
                 super.getTableCellRendererComponent(t, value, false, false, row, column);
+                setText(sortedHeaderText(t, value, column));
                 setOpaque(true);
                 setBackground(NAVY);
                 setForeground(Color.WHITE);

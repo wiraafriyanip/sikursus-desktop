@@ -7,7 +7,9 @@ import java.sql.Date;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.JOptionPane;
+import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.view.JasperViewer;
 
@@ -49,6 +51,50 @@ public final class ReportService {
         params.put("P_TANGGAL_AWAL", tanggalAwal);
         params.put("P_TANGGAL_AKHIR", tanggalAkhir);
         tampilkan("/report/laporan_pembayaran.jasper", params, "Laporan Pembayaran");
+    }
+
+
+    /**
+     * Mencetak kuitansi untuk satu transaksi pembayaran berdasarkan ID yang dipilih.
+     * JRXML dikompilasi saat dijalankan agar file .jasper tidak perlu dibuat manual.
+     */
+    public static void cetakKuitansiPembayaran(int idPembayaran) {
+        if (idPembayaran <= 0) {
+            JOptionPane.showMessageDialog(null, "ID pembayaran tidak valid.",
+                    "Kuitansi Pembayaran", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Map<String, Object> params = new HashMap<String, Object>();
+        params.put("P_ID_PEMBAYARAN", Integer.valueOf(idPembayaran));
+
+        try (Connection connection = Database.getConnection();
+             InputStream reportStream = ReportService.class.getResourceAsStream(
+                     "/report/kuitansi_pembayaran.jrxml")) {
+
+            if (reportStream == null) {
+                throw new IllegalStateException(
+                        "File /report/kuitansi_pembayaran.jrxml tidak ditemukan di resources.");
+            }
+
+            JasperReport report = JasperCompileManager.compileReport(reportStream);
+            JasperPrint print = JasperFillManager.fillReport(report, params, connection);
+
+            if (print == null || print.getPages().isEmpty()) {
+                JOptionPane.showMessageDialog(null,
+                        "Transaksi pembayaran dengan ID " + idPembayaran + " tidak ditemukan.",
+                        "Kuitansi Pembayaran", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+
+            JasperViewer.viewReport(print, false);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(null,
+                    "Gagal mencetak kuitansi pembayaran ID " + idPembayaran + ":\n"
+                    + ex.getMessage(),
+                    "Kuitansi Pembayaran", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private static void tampilkan(String resource, Map<String, Object> params, String judul) {

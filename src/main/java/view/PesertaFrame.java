@@ -47,6 +47,7 @@ public class PesertaFrame extends javax.swing.JFrame {
             public boolean isCellEditable(int row, int col) { return false; }
         };
         tblPeserta.setModel(modelTabel);
+        MasterFormSupport.enableSorting(tblPeserta);
         tblPeserta.setRowHeight(29);
         tblPeserta.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tblPeserta.setFillsViewportHeight(true);
@@ -54,7 +55,7 @@ public class PesertaFrame extends javax.swing.JFrame {
         tblPeserta.setGridColor(new Color(226, 235, 232));
         tblPeserta.setSelectionBackground(new Color(214, 236, 229));
         tblPeserta.setSelectionForeground(new Color(22, 54, 69));
-        // Sorting tidak diaktifkan agar selection konsisten saat model di-refresh.
+        // Pemilihan baris tetap aman saat sorting karena ID dibaca melalui convertRowIndexToModel().
         tblPeserta.getColumnModel().getColumn(0).setPreferredWidth(46);
         tblPeserta.getColumnModel().getColumn(1).setPreferredWidth(86);
         tblPeserta.getColumnModel().getColumn(2).setPreferredWidth(145);
@@ -145,6 +146,7 @@ public class PesertaFrame extends javax.swing.JFrame {
                     javax.swing.JTable table, Object value, boolean isSelected,
                     boolean hasFocus, int row, int column) {
                 super.getTableCellRendererComponent(table, value, false, false, row, column);
+                setText(MasterFormSupport.sortedHeaderText(table, value, column));
                 setOpaque(true);
                 setBackground(new java.awt.Color(22, 54, 69));
                 setForeground(java.awt.Color.WHITE);

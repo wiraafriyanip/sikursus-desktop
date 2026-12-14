@@ -1,0 +1,17 @@
+DOKUMENTASI SCREENSHOT UAS III - SIKURSUS DESKTOP
+Modul: Kehadiran Peserta
+
+Daftar bukti:
+01. Struktur tabel kehadiran pada database MySQL/HeidiSQL.
+02. Dashboard SIKURSUS Desktop dengan menu Kehadiran.
+03. Form input Kehadiran dalam keadaan awal/kosong.
+04. Data kehadiran tampil pada tabel setelah pencatatan.
+05. Notifikasi bahwa data kehadiran berhasil disimpan.
+06. Notifikasi bahwa data kehadiran berhasil diperbarui.
+07. Tampilan tabel setelah data kehadiran diubah.
+08. Dialog konfirmasi sebelum menghapus data kehadiran.
+09. Tampilan tabel setelah data terpilih dihapus.
+10. Form setelah tombol RESET digunakan dan kembali ke kondisi awal.
+
+CATATAN:
+Seluruh 10 screenshot yang tercantum sudah dikemas dalam arsip ini.

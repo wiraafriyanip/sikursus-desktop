@@ -165,6 +165,7 @@ public class KursusFrame extends javax.swing.JFrame {
         };
         tblKursus.setModel(tableModel);
         MasterFormSupport.styleTable(tblKursus);
+        MasterFormSupport.setFormattedNumberSort(tblKursus, 4);
         int[] widths = {45, 95, 210, 105, 120};
         for (int i = 0; i < widths.length; i++) tblKursus.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         tblKursus.getSelectionModel().addListSelectionListener(e -> {
